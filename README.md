@@ -7,8 +7,9 @@ copy at each of the 24 places, and a smaller one inside each of those, and so on
 This repository holds the mathematics of that shape: a small Python package, a viewer, a command line, exhaustive
 checks, and proofs in Lean.
 
-**Look first:** download [`viewer/B_formation_viewer.html`](viewer/B_formation_viewer.html) and open it in any browser.
-It is one file, works offline, and shows seven scenes.
+**Look first: [open the viewer](https://meruedoro.github.io/b-formation/viewer/B_formation_viewer.html).** It runs in your
+browser and shows seven scenes. To use it offline, download [`viewer/B_formation_viewer.html`](viewer/B_formation_viewer.html):
+it is one file and needs nothing else.
 
 ## The model in five lines
 
