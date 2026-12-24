@@ -36,7 +36,7 @@ In numbers: a tour numbers the 24 dots `p0` to `p23`, and the leading 24 only na
 | **Draw a tour as a long exposure: all dots and trails, no order. With the rule, the picture and its first dot give the order back** | Computed for every such tour, stopped after each of 1 to 24 shots: 212,364,288 cases, 0 misreads |
 | Without the rule the same reader fails for most tours: it reads 433,202,864 of all 1,151,330,304 tours (24 shots) correctly | Computed for every tour; about this reader, not every possible one |
 
-`lean/README.md` lists every Lean theorem and names the steps that are still done by hand. `checks/README.md` says
+`lean/README.md` lists the 93 main Lean theorems and names the steps that are still done by hand. `checks/README.md` says
 what each program checks and how long it takes.
 
 ## Run it

@@ -45,4 +45,4 @@ point when `d0 + r·d1 + … + r^(k−1)·d(k−1) = 0`, where each `d` is a dif
 
 So the smallest ratio at depth `k` solves `4(r + … + r^(k−1)) = 1`. For endless sums `r/(1−r) = 1/4` gives `r = 1/5`, and the ratios
 fall to it: at every `r > 1/5` below 1 the endless sum exceeds 1/4, so from some depth on the smallest colliding ratio lies below `r`. This does
-not say that every ratio above 1/5 has a collision. (Proof suggested by GPT in review.)
+not say that every ratio above 1/5 has a collision. (This is Theorem 1 of the study's exact-results note, 16 December 2026, which is not in this repository.)
