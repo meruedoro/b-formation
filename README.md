@@ -79,3 +79,8 @@ python -m pytest            # about 3 minutes
 The B formation is Meru's idea and image. The mathematics, code and proofs were worked out by Meru with AI assistants
 (Claude and GPT). That is why the proofs are checked by Lean and the counts by two methods where possible: please check,
 and open an issue if something is wrong.
+
+## Licence
+
+Apache 2.0, see `LICENSE`. You may use, change and share this work, also commercially. Copies you pass on must keep the
+copyright notices and the text of `NOTICE`, and changed files must say that they were changed.
