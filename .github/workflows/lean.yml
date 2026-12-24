@@ -1,0 +1,20 @@
+name: lean
+on:
+  push:
+    paths: ["lean/**", "tools/check_axioms.py", ".github/workflows/lean.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: Print and check the axioms of every listed theorem
+        working-directory: lean
+        run: |
+          lake env lean Audit.lean | tee audit.txt
+          python3 ../tools/check_axioms.py audit.txt Audit.lean

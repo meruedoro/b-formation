@@ -1,0 +1,14 @@
+{
+ "worst_ratio": "1/4",
+ "at_first_difference": [
+  -1,
+  -1,
+  0
+ ],
+ "functional": [
+  1,
+  1,
+  0
+ ],
+ "guarantee": "1/5"
+}

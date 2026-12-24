@@ -1,0 +1,23 @@
+name: tests
+on:
+  push:
+    paths-ignore: ["lean/**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: PYTHONPATH=. python tools/verify_findings.py
+      - run: PYTHONPATH=. python tools/verify_settings.py

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The B formation — viewer</title>
+<style>
+:root{
+  --bg:#0d0d14; --bg2:#12121c; --bg3:#17172a; --line:#2a2a44;
+  --text:#e8e4d8; --muted:#8b8ba8; --amber:#e8b666; --gold:#c9963c;
+  --rose:#c2675f; --teal:#4a9e9e; --purple:#8a6abf;
+  --serif:'Cormorant Garamond','Iowan Old Style','Palatino Linotype',Georgia,serif;
+  --body:'Crimson Pro','Iowan Old Style',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:18px/1.6 var(--body);min-height:100vh;
+  background-image:radial-gradient(circle,rgba(232,228,216,.05) 1px,transparent 1.3px);background-size:24px 24px}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 22px 48px}
+.eyebrow{font:9px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--amber)}
+h1{font:500 clamp(40px,6vw,64px)/1 var(--serif);margin:14px 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);max-width:60ch;font-size:19px}
+.stage{position:relative;margin-top:28px;border:1px solid var(--line);border-radius:3px;background:#0a0a11;height:min(66vh,660px);min-height:380px;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.hud{position:absolute;top:14px;left:16px;font:11px/1.75 var(--mono);color:var(--text);pointer-events:none;white-space:pre}
+.hud .dim{color:var(--muted)}
+.legend{position:absolute;left:16px;bottom:12px;display:flex;gap:16px;flex-wrap:wrap;font:11px var(--mono);color:var(--muted);pointer-events:none}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.legend i.dot{width:7px;height:7px;border-radius:50%}
+.hint{position:absolute;right:14px;bottom:12px;font:10px var(--mono);color:var(--muted);pointer-events:none}
+ol.steps{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-top:0;border-radius:0 0 3px 3px}
+ol.steps li+li{border-left:1px solid var(--line)}
+ol.steps button{all:unset;box-sizing:border-box;display:block;width:100%;padding:14px 14px 15px;cursor:pointer;color:var(--muted);font:19px/1.2 var(--serif);border-top:2px solid transparent}
+ol.steps button b{display:block;font:500 11px var(--mono);margin-bottom:6px;color:var(--muted)}
+ol.steps button:hover{color:var(--text)}
+ol.steps button[aria-current="step"]{color:var(--text);border-top-color:var(--amber);background:var(--bg2)}
+ol.steps button[aria-current="step"] b{color:var(--amber)}
+ol.steps button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.under{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}
+#caption{font-size:19px;max-width:62ch}
+#caption em{color:var(--muted);font-style:italic}
+.controls{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;align-items:center;gap:12px;font:11px var(--mono);color:var(--muted)}
+.row label{min-width:74px}
+.row output{color:var(--text);min-width:58px;text-align:right}
+input[type=range]{flex:1;accent-color:var(--amber);min-width:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--bg3);color:var(--text);border:1px solid var(--line);border-radius:3px;padding:9px 14px;font:12px/1 var(--mono);cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.status{font:12px/1.5 var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--bg2)}
+.status b{font-weight:500}
+.s4,.s5,.s6,.s7{display:none}
+body[data-scene="3"] .s4,body[data-scene="4"] .s5,body[data-scene="5"] .s6,body[data-scene="6"] .s7{display:flex}
+body[data-scene="3"] .status.s4,body[data-scene="4"] .status.s5,body[data-scene="5"] .status.s6,body[data-scene="6"] .status.s7{display:block}
+dl.facts{margin-top:52px;border-top:1px solid var(--line)}
+dl.facts div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:18px 0;border-bottom:1px solid var(--line)}
+dl.facts dt{font:500 34px/1 var(--serif);color:var(--amber);white-space:nowrap}
+dl.facts dd{max-width:64ch;font-size:17px}
+dl.facts dd strong{font-weight:600}
+footer{margin-top:28px;font:11px var(--mono);color:var(--muted)}
+@media (max-width:760px){
+  .under{grid-template-columns:1fr;gap:20px}
+  ol.steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  ol.steps li:nth-child(5){border-left:0}
+  ol.steps li:nth-child(n+5){border-top:1px solid var(--line)}
+  dl.facts div{grid-template-columns:1fr;gap:6px}
+  .hint{display:none}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body data-scene="0">
+<div class="wrap">
+  <p class="eyebrow">Viewer · data from the math core</p>
+  <h1>The B formation</h1>
+  <p class="sub">Two half bends and one straight line, turned through 24 positions, then growing inward without ever leaving its first size.</p>
+
+  <div class="stage">
+    <canvas id="cv" role="img" aria-label="Interactive 3D view of the B formation"></canvas>
+    <div class="hud" id="hud"></div>
+    <div class="legend" id="legend"></div>
+    <div class="hint">Drag to turn · double-click to reset</div>
+  </div>
+  <ol class="steps" id="steps">
+    <li><button data-s="0"><b>1</b>The formation</button></li>
+    <li><button data-s="1"><b>2</b>24 positions</button></li>
+    <li><button data-s="2"><b>3</b>Time and trails</button></li>
+    <li><button data-s="3"><b>4</b>Inward growth</button></li>
+    <li><button data-s="4"><b>5</b>Roads</button></li>
+    <li><button data-s="5"><b>6</b>A day</button></li>
+    <li><button data-s="6"><b>7</b>Decode and meet</button></li>
+  </ol>
+
+  <div class="under">
+    <p id="caption" aria-live="polite"></p>
+    <div class="controls">
+      <div class="btns">
+        <button class="btn" id="play">Pause</button>
+        <button class="btn" id="restart">Restart</button>
+        <button class="btn" id="save">Save image</button>
+      </div>
+      <div class="row"><label for="time">Progress</label><input type="range" id="time" min="0" max="1" step="0.001" value="0"><output id="timeOut">0%</output></div>
+      <div class="row s4"><label>Size ratio</label><button class="btn" id="gratio">0.14</button></div>
+      <div class="row s4"><label>Turn order</label><button class="btn" id="perlevel">One order, turned to fit</button></div>
+      <div class="status s4" id="gstatus"></div>
+      <div class="row s5"><label for="ratio">Size ratio</label><input type="range" id="ratio" min="0.12" max="0.345" step="0.005" value="0.2"><output id="ratioOut">0.20</output></div>
+      <div class="status s5" id="status"></div>
+      <div class="row s6"><label>Rhythm</label><button class="btn" id="rhythm">3 × 8 hours</button></div>
+      <div class="status s6" id="dstatus"></div>
+      <div class="row s7"><label>Show</label><button class="btn" id="dmode">Decode a point</button></div>
+      <div class="status s7" id="xstatus"></div>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div><dt>24</dt><dd><strong>Positions around one center.</strong> Six directions for the straight line, times four sides for the bends. Turning on paper reaches only four of them.</dd></div>
+    <div><dt>1 rule</dt><dd><strong>No turn uses the same axis twice in a row.</strong> The trails then form a single path, and the step count can be read back from the picture alone: 4,800 of 4,800 steps in tests.</dd></div>
+    <div><dt>×24</dt><dd><strong>Points per level, growing inward.</strong> 24, then 576, then 13,824. The outer size never exceeds 1/(1−r) of the first formation, where r is the size ratio of each inner world.</dd></div>
+    <div><dt>24.12</dt><dd><strong>An address is a time of day.</strong> The address minus 24 is the part of the day passed: 24.12 is noon, 24.10.12 is 10:30. Each level splits the one above into 24: an hour, 2.5 minutes, 6.25 seconds.</dd></div>
+    <div><dt>1/5</dt><dd><strong>Exact decoding, and limits that meet.</strong> At r = 1/5 the remainders mod 5 of a point name its bend points, so any point decodes back to its positions. Two different endless addresses can still meet in the limit; at every finite depth they stay apart.</dd></div>
+    <div><dt>24 → 25</dt><dd><strong>Every point has an address.</strong> 24.d<sub>1</sub>d<sub>2</sub>d<sub>3</sub>…, each digit 0 to 23, one digit per level. The address comes ever closer to 25 and never reaches it.</dd></div>
+  </dl>
+  <footer id="meta">Works offline in any modern browser</footer>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$('cv'), ctx=cv.getContext('2d');
+const C={bg:'#0a0a11',text:'#e8e4d8',muted:'#8b8ba8',amber:'#e8b666',gold:'#c9963c',rose:'#c2675f',teal:'#4a9e9e',purple:'#8a6abf',line:'#2a2a44'};
+const H=Math.PI/2, L=Math.PI+2;
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- geometry ---------- */
+function pt(s){ // B path in its own plane: bend 1 (past), bend 2 (future), straight line (present)
+  if(s<Math.PI/2){const a=-Math.PI/2+s/0.5;return[0.5*Math.cos(a),0.5+0.5*Math.sin(a)]}
+  if(s<Math.PI){const a=-Math.PI/2+(s-Math.PI/2)/0.5;return[0.5*Math.cos(a),1.5+0.5*Math.sin(a)]}
+  return[0,2-(s-Math.PI)];
+}
+const AX='xyz';
+function rotA(v,a,t){const[x,y,z]=v,c=Math.cos(t),s=Math.sin(t);if(a===0)return[x,y*c-z*s,y*s+z*c];if(a===1)return[x*c+z*s,y,-x*s+z*c];return[x*c-y*s,x*s+y*c,z]}
+/* ---------- data from the bformation package, written in by viewer/build_viewer.py ---------- */
+const BF=/*__BF_DATA__*/null;
+if(!BF){document.querySelector('.stage').innerHTML='<p style="padding:32px;font:14px var(--mono)">No data. Build this page with viewer/build_viewer.py.</p>';throw new Error('BF data missing')}
+const TOURS=BF.tours;                          // [{seed, states, turns:[axis,sign], bend_points}]
+const T={S:TOURS[0].states,g:TOURS[0].turns};
+const P1=TOURS[0].bend_points;
+const blade=(st,n=72)=>{const d=st[0],b=st[1],out=[];for(let i=0;i<=n;i++){const[x,y]=pt(i/n*L);out.push([d[0]*y+b[0]*x,d[1]*y+b[1]*x,d[2]*y+b[2]*x])}return out};
+const BL=T.S.map(st=>blade(st));
+const arcPts=(P,tn,frac,n=18)=>{const[a,s]=tn,out=[];for(let j=0;j<=n;j++)out.push(rotA(P,a,s*j/n*frac*H));return out};
+
+/* ---------- inward levels ---------- */
+let ratio=BF.meta.default_ratio, perLevel='same';
+const tourAt=l=>perLevel==='own'?TOURS[l]:TOURS[0];   // open question: same turn order in every world, or each level its own
+const L2=new Float32Array(576*3), L3=new Float32Array(13824*3);
+function buildLevels(){
+  const A=tourAt(0).bend_points,B=tourAt(1).bend_points,D=tourAt(2).bend_points;
+  let k=0;for(let a=0;a<24;a++)for(let b=0;b<24;b++){for(let j=0;j<3;j++)L2[k+j]=A[a][j]+ratio*B[b][j];k+=3}
+  k=0;const r2=ratio*ratio;for(let a=0;a<24;a++)for(let b=0;b<24;b++)for(let c=0;c<24;c++){for(let j=0;j<3;j++)L3[k+j]=A[a][j]+ratio*B[b][j]+r2*D[c][j];k+=3}
+}
+buildLevels();
+
+/* ---------- camera ---------- */
+let W=0,Hh=0,yaw=0.7,pitch=0.38,zoom=1,auto=!reduce,cy=1,sy=0,cp=1,sp=0,S0=1;
+function size(){const d=Math.min(2,window.devicePixelRatio||1),r=cv.getBoundingClientRect();cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);W=r.width;Hh=r.height}
+function cam(){cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);S0=Math.min(W,Hh)*0.2*zoom}
+let FO=[0,0,0];   // focus: the point the camera looks at (scene 7 moves it; every other scene keeps the center)
+function P(v,oy=0){const x=v[0]-FO[0],y=v[1]+oy-FO[1],z=v[2]-FO[2];const X=x*cy+z*sy;let Z=-x*sy+z*cy;const Y=y*cp-Z*sp;Z=y*sp+Z*cp;const f=9/(9+Z);return[W/2+X*S0*f,Hh/2-Y*S0*f]}
+function line(pts,col,w,alpha=1,oy=0){if(pts.length<2)return;ctx.beginPath();for(let i=0;i<pts.length;i++){const p=P(pts[i],oy);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();ctx.globalAlpha=1}
+function dot(v,col,r,alpha=1,oy=0){const p=P(v,oy);ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();ctx.globalAlpha=1}
+function ring(v,col,r){const p=P(v);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.stroke()}
+function axes(len,alpha=.18){ctx.lineWidth=1;for(let a=0;a<3;a++){const v=[0,0,0],w=[0,0,0];v[a]=len;w[a]=-len;line([w,v],C.muted,1,alpha)}}
+
+/* ---------- scenes ---------- */
+const DUR=[9,18,21,52,20,26,24];
+const ZOOM=[1.45,0.95,1.15,0.88,0.95,1.15,1];
+const CAPTIONS=[
+  'The formation: two half bends, then one straight line back to the start. The bends read as past (−1) and future (+1). The straight line is the only present (0), and it passes exactly where the two bends meet.',
+  'One center, 24 positions: six directions for the straight line, four sides for the bends. After each return to center the next turn changes, so no position repeats until all 24 are used.',
+  'Time is the fourth dimension. Each step is one shot; stacked together, the shots leave arcs like star trails. Because no turn uses the same axis twice in a row, the trails form one path, and the step count reads back from the picture alone.',
+  'Growth goes inward, drawn as one path under the settings that followed from the statements, not chosen: each world finishes its 24 shots before the first formation takes its next step; a world ends at its 24th shot (step 25 is the collision and is not drawn); the next world starts where the last one ended; inner worlds keep their own orientation. The first formation moves like an hour hand, once every 24 dots; the clock reads each dot’s two shot numbers as a time of day. <em>Still open: one turn order for every world (turned to fit) or each world its own. Both read back from the picture alone.</em>',
+  'Roads: the line from the center to each dot. The crosspoint X of the two shortcuts inside each B sits 2/3 of the way out; the inner world at the dot begins at its entrance, (1 − 2r)/(1 − r) of the way. Between X and the entrance the road is empty. Inside the window 0.1827 < r ≤ 1/5 the worlds look touching from afar yet never touch; at r = 1/4 X itself becomes the entrance.',
+  'A day: a tour visits all 24 positions like 24 hours, and the 25th step returns to the first shot, like the next midnight. No single turn can be the hour step: every rotation of the cube, repeated, returns within 4 steps, so each hour needs a different turn. A day can repeat a rhythm only as 3 × 8 or 2 × 12 steps; shorter rhythms do not exist.',
+  'Decode at r = 1/5: twice every bend-point coordinate is −3, −1, 0, 1 or 3, and their remainders mod 5 all differ. So the remainder of the scaled point names its innermost bend point; remove it, divide by 5, repeat. The point of 24.7.15.3 gives back its three positions, innermost first, and rebuilding them returns the same point. <em>This works at 1/5 only, not across the window. It recovers positions; the shot numbers need the tour.</em>'
+];
+const MEET_CAPTION='Two limits meet: at exactly r = 1/5 the endless addresses A, C, C, … and B, D, D, … approach one point, (−1/8, 1/8, −3/2). At every finite depth they stay apart, by 0.707 / 5<sup>k−1</sup>; only the never-reached limit is shared. Below 1/5 this cannot happen: the whole tail moves a point by less than its first difference. <em>Open: whether “don’t touch” also excludes these limit points.</em>';
+const LEGENDS=[
+  [[C.rose,'Bend: past −1'],[C.teal,'Bend: future +1'],[C.amber,'Straight: present 0']],
+  [[C.amber,'Current position'],[C.purple,'Earlier positions']],
+  [[C.purple,'Trail of the bend point'],[C.amber,'Shot','dot']],
+  [[C.amber,'First formation: the hour hand'],[C.teal,'Inner worlds'],[C.text,'Depth 3, seen from afar','dot']],
+  [[C.amber,'Dot','dot'],[C.rose,'Crosspoint X at 2/3','dot'],[C.teal,'Entrance of the inner world','dot'],[C.gold,'Empty road: X to entrance']],
+  [[C.amber,'Block 1'],[C.teal,'Block 2'],[C.purple,'Block 3']],
+  [[C.amber,'Point being decoded','dot'],[C.teal,'Its world at this level','dot'],[C.rose,'Bend point removed'],[C.gold,'Rebuilt: the witness']]
+];
+const LEGEND_MEET=[[C.rose,'A, C, C, …'],[C.teal,'B, D, D, …'],[C.text,'Their common limit','dot']];
+let scene=0,t=0,playing=!reduce,clock=0;
+const G=BF.growth, RD=BF.roads, DY=BF.day, DC=BF.decode;
+let dmode=0;   // scene 7: 0 decode a point, 1 two limits meet
+let gRatio=G.ratios.includes(BF.meta.default_ratio)?BF.meta.default_ratio:G.ratios[0], rhythm=0;
+const gPath=()=>G.paths[`${gRatio}|${perLevel}`];
+const turnName=tn=>`${tn[1]>0?'+':'−'}quarter turn around ${AX[tn[0]]}`;
+
+function drawFormation(){
+  const oy=-1;axes(1.6,.12);
+  const seg=[[0,Math.PI/2,C.rose],[Math.PI/2,Math.PI,C.teal],[Math.PI,L,C.amber]];
+  for(const[a,b,c]of seg){const pts=[];for(let i=0;i<=48;i++){const[x,y]=pt(a+(b-a)*i/48);pts.push([x,y,0])}line(pts,c,3.2,1,oy)}
+  dot([0,1,0],C.muted,4,1,oy);dot([0,0,0],C.text,4.5,1,oy);
+  const s=(t/DUR[0]*2*L)%L,[x,y]=pt(s);dot([x,y,0],C.text,6,1,oy);
+  ctx.font='13px '+getComputedStyle(document.body).getPropertyValue('--mono');ctx.fillStyle=C.text;
+  const lab=(v,txt,dx)=>{const p=P(v,oy);ctx.fillText(txt,p[0]+dx,p[1]+4)};
+  lab([0.5,0.5,0],'−1  past',12);lab([0.5,1.5,0],'+1  future',12);lab([0,1.55,0],'0  present',-92);lab([0,0,0],'start / return',-128);
+  const which=s<Math.PI/2?'bend 1 · past (−1)':s<Math.PI?'bend 2 · future (+1)':'straight line · present (0)';
+  hud([`now on  ${which}`,`length  π + 2 ≈ 5.14 per loop`]);
+}
+function drawPositions(){
+  axes(2.2);const k=Math.min(24,1+Math.floor(t*1.6));
+  for(let i=0;i<k-1;i++)line(BL[i],C.purple,1.1,.25+.5*(i+1)/k);
+  line(BL[k-1],C.amber,2.6);dot([0,0,0],C.text,4);
+  hud([`position  ${String(k).padStart(2)} / 24`,k>1?`turn      ${turnName(T.g[k-2])}`:'turn      start',`<span class="dim">rule      never the same axis twice in a row</span>`]);
+}
+function drawTrails(){
+  axes(2,.12);const u=Math.min(24,t*1.4),full=Math.floor(u),fr=u-full,shots=Math.min(24,full+1);
+  for(let i=0;i<Math.min(full,24);i++)line(arcPts(P1[i],T.g[i],1),C.purple,1.6,.3+.7*(i+1)/24);
+  if(full<24&&fr>0)line(arcPts(P1[full],T.g[full],fr),C.purple,2.2,1);
+  const cur=Math.min(23,full);line(BL[cur],C.amber,1.3,.35);
+  for(let i=0;i<shots;i++)dot(P1[i],C.amber,i===shots-1?5:3.4);
+  ring(P1[0],C.text,9);dot([0,0,0],C.text,3);
+  hud([`shot   ${String(shots).padStart(2)} / 24`,u>=24?'<span class="dim">next turn returns to the first shot</span>':`<span class="dim">ring marks the first shot</span>`,`one path from the ring: ${shots} shot${shots>1?'s':''} in order`]);
+}
+function arcFrom(v,c,a,sg,frac,n){const d=[v[0]-c[0],v[1]-c[1],v[2]-c[2]],out=[];for(let j=0;j<=n;j++){const q=rotA(d,a,sg*j/n*frac*H);out.push([c[0]+q[0],c[1]+q[1],c[2]+q[2]])}return out}
+function drawInward(){
+  axes(2.4,.08);const g=gPath(),N=g.steps.length,run=DUR[3]*0.86;
+  const u=Math.min(N,t/run*N),full=Math.floor(u),fr=u-full,done=u>=N;
+  const dust=Math.max(0,Math.min(1,(t-run)/(DUR[3]-run)));
+  for(let i=0;i<full;i++){const st=g.steps[i],top=st[5]===0;line(arcFrom(g.dots[i],st,st[3],st[4],1,top?16:6),top?C.amber:C.teal,top?2:1,top?.95:(dust>0?.45:.8))}
+  if(!done){const st=g.steps[full];line(arcFrom(g.dots[full],st,st[3],st[4],fr,10),st[5]===0?C.amber:C.teal,2.2,1)}
+  const nd=Math.min(N+1,full+1);
+  for(let i=0;i<nd;i++){const p=P(g.dots[i]);if(i%24===0){dot(g.dots[i],C.amber,3.2)}else{ctx.fillStyle=C.teal;ctx.globalAlpha=dust>0?.6:.95;ctx.fillRect(p[0]-1.3,p[1]-1.3,2.6,2.6);ctx.globalAlpha=1}}
+  if(dust>0){ctx.fillStyle=C.text;ctx.globalAlpha=.55*dust;for(let idx=0;idx<13824;idx++){const k=idx*3,x=L3[k],y=L3[k+1],z=L3[k+2];const X=x*cy+z*sy;let Z=-x*sy+z*cy;const Y=y*cp-Z*sp;Z=y*sp+Z*cp;const f=9/(9+Z);ctx.fillRect(W/2+X*S0*f-.6,Hh/2-Y*S0*f-.6,1.2,1.2)}ctx.globalAlpha=1}
+  ring(g.dots[0],C.text,8);dot([0,0,0],C.text,2.5);
+  const n=Math.min(575,full),hh=Math.floor(n/24),mm=n%24;
+  hud([`dot        ${String(n+1).padStart(3)} / 576 · address 24.${hh}.${mm}`,
+       `time       ${G.times[n]}`,
+       `hour hand  first formation: shot ${hh+1} / 24${mm===23&&hh<23?' · steps next':''}`,
+       dust>0?`<span class="dim">depth 3 from afar: 13,824 points, outer size ×${(1/(1-gRatio)).toFixed(2)}</span>`:`<span class="dim">ring marks the start</span>`]);
+}
+function drawRoads(){
+  axes(2.2,.08);const e=roadEntry(),grow=Math.min(1,t/4),E=e?e.entrance:0,X=RD.crosspoint;
+  ctx.fillStyle=C.teal;ctx.globalAlpha=.55;for(let k=0;k<576*3;k+=3){const p=P([L2[k],L2[k+1],L2[k+2]]);ctx.fillRect(p[0]-1,p[1]-1,2,2)}ctx.globalAlpha=1;
+  for(const v of P1){
+    const end=[v[0]*grow,v[1]*grow,v[2]*grow];line([[0,0,0],end],C.muted,1,.45);
+    if(grow<1)continue;
+    const a=Math.min(X,E),b=Math.max(X,E);
+    line([[v[0]*a,v[1]*a,v[2]*a],[v[0]*b,v[1]*b,v[2]*b]],X<E?C.gold:C.rose,2.4,.95);
+    dot([v[0]*E,v[1]*E,v[2]*E],C.teal,3.2);dot([v[0]*X,v[1]*X,v[2]*X],C.rose,3.2);dot(v,C.amber,3.6);
+  }
+  dot([0,0,0],C.text,3.5);
+  if(!e){hud(['no road data for this ratio']);return}
+  hud([`ratio      ${ratioLabel()}`,
+       `road       X 2/3 · entrance ${e.entrance_text} · dot 1`,
+       e.gap>0?`gap        ${e.gap_text} of the road, empty`:e.gap===0?'gap        none: X is the entrance':`gap        none: entrance lies ${e.gap_text} before X`,
+       `<span class="dim">${e.in_window?'inside the window: looks touching, never touches':'outside the window 0.1827 < r ≤ 1/5'}</span>`]);
+}
+function drawDay(){
+  axes(2,.12);const R=DY.rhythms[rhythm],BP=R.bend_points,TG=R.turns,cols=[C.amber,C.teal,C.purple];
+  const u=Math.min(24,t*1.1),full=Math.floor(u),fr=u-full,shots=Math.min(24,full+1);
+  for(let i=0;i<Math.min(full,23);i++)line(arcPts(BP[i],TG[i],1),cols[Math.floor(i/R.p)],2,.95);
+  if(full<23&&fr>0)line(arcPts(BP[full],TG[full],fr),cols[Math.floor(full/R.p)],2.6,1);
+  if(full>=24)line(arcPts(BP[23],TG[23],1),C.muted,1.2,.6);
+  for(let i=0;i<shots;i++)dot(BP[i],cols[Math.floor(i/R.p)],i===shots-1?5:3.4);
+  ring(BP[0],C.text,9);dot([0,0,0],C.text,3);
+  const h=shots-1;
+  hud([`hour       ${String(h).padStart(2,'0')}:00 · shot ${shots} / 24`,
+       `rhythm     ${R.p} steps × ${24/R.p} · block ${Math.floor(Math.min(h,23)/R.p)+1} of ${24/R.p}`,
+       full>=24?'<span class="dim">step 25 lands on the first shot: the next day</span>':`<span class="dim">ring marks midnight, the first shot</span>`]);
+}
+const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const half=v=>Number.isInteger(v)?String(v):`${v*2}/2`;
+function dust(arr,n,col,alpha,sz){ctx.fillStyle=col;ctx.globalAlpha=alpha;for(let k=0;k<n*3;k+=3){const p=P([arr[k],arr[k+1],arr[k+2]]);ctx.fillRect(p[0]-sz/2,p[1]-sz/2,sz,sz)}ctx.globalAlpha=1}
+function drawDecode(){dmode?drawMeet():drawPeel()}
+function drawPeel(){
+  const pe=DC.peel,O=[0,0,0],tgt=pe[0].point,c3=pe[1].point,c2=pe[2].point;
+  const KF=[[0,O,1],[4,O,1],[6.5,c3,22],[10,c3,22],[12,c2,4.5],[14.5,c2,4.5],[16.5,O,1.05],[24,O,1.05]];
+  let i=0;while(i<KF.length-2&&t>KF[i+1][0])i++;
+  const a=KF[i],b=KF[i+1],u=sm((t-a[0])/(b[0]-a[0]));
+  FO=[0,1,2].map(j=>a[1][j]+(b[1][j]-a[1][j])*u);zoom=a[2]*Math.pow(b[2]/a[2],u);cam();
+  if(t<14.5)axes(2.2,.06);else axes(2.2,.12);
+  dust(L3,13824,C.text,.16,1.2);
+  const lvl=t<10?3:t<14.5?2:t<19?1:0;
+  if(lvl){
+    const e=pe[3-lvl],ctr=lvl===3?c3:lvl===2?c2:O;
+    for(const v of e.world)dot(v,C.teal,2.6,.9);
+    line([ctr,e.point],C.rose,2.2,.95);dot(e.point,C.amber,5);ring(e.point,C.text,10);
+    hud([`level ${lvl}    point × ${2*Math.pow(5,lvl-1)} = (${e.scaled.join(', ')})`,
+         `mod 5      (${e.remainders.join(', ')}) → position ${e.position} · shot ${e.shot}`,
+         `remove     (${e.bend_point.map(half).join(', ')}), then ÷ 5`,
+         `<span class="dim">${lvl===1?'last level: the dot itself':'teal: the world it sits in'}</span>`]);
+    if(t<4)$('hud').innerHTML=[`point      (${DC.target_text.join(', ')})`,'depth      3 · r = 1/5','<span class="dim">decode innermost level first</span>'].join('\n');
+  }else{
+    for(const v of pe[2].world)dot(v,C.teal,2.6,.6);
+    const w=Math.min(1,(t-19)/3),ch=[O,c2,c3,tgt],segs=w*3;
+    for(let k=0;k<3;k++){const f=Math.max(0,Math.min(1,segs-k));if(f>0)line([ch[k],[0,1,2].map(j=>ch[k][j]+(ch[k+1][j]-ch[k][j])*f)],C.gold,2.6,1)}
+    dot(c2,C.amber,3.5);dot(tgt,C.amber,5);ring(tgt,C.text,10);
+    hud([`address    24.${DC.shots.join('.')}`,`positions  ${DC.positions.join(' · ')}`,
+         `witness    rebuilt = input: ${DC.rebuilt_equal?'yes':'NO'}`,
+         '<span class="dim">shot numbers from tour seed 0</span>']);
+  }
+  dot(O,C.text,3);
+}
+function drawMeet(){
+  const M=DC.meet,run=DUR[6]*0.85,kf=1+Math.min(1,t/run)*(M.gaps.length-1),k=Math.min(M.gaps.length,Math.floor(kf));
+  FO=M.limit;zoom=0.9*Math.pow(5,kf-1);cam();
+  if(zoom<4){axes(2.2,.1);for(const v of DC.peel[2].world)dot(v,C.muted,2.2,.55);dot([0,0,0],C.text,3)}
+  const n=Math.min(M.gaps.length,k+1);
+  for(const[pth,col]of[[M.path_a,C.rose],[M.path_b,C.teal]]){line(pth.slice(0,n),col,1.8,.9);for(let j=0;j<n;j++)dot(pth[j],col,j===k-1?5:3)}
+  ring(M.limit,C.text,7);dot(M.limit,C.text,2.2);
+  hud([`depth      ${k}`,
+       `gap        ${M.gaps[k-1].toExponential(3)} · never 0`,
+       `limit      (${M.limit_text.join(', ')})`,
+       `<span class="dim">${M.pairs} such pairs at 1/5; none below</span>`]);
+}
+function xStatus(){
+  $('dmode').textContent=dmode?'Two limits meet':'Decode a point';
+  $('caption').innerHTML=dmode?MEET_CAPTION:CAPTIONS[6];
+  $('legend').innerHTML=(dmode?LEGEND_MEET:LEGENDS[6]).map(([c,l,k])=>`<span><i class="${k||''}" style="background:${c}"></i>${l}</span>`).join('');
+  const M=DC.meet;
+  $('xstatus').innerHTML=dmode?`<b style="color:${C.rose}">Limits meet at 1/5</b> · tail bound ${M.tail_bound} × the first difference · ${M.pairs} pairs · every finite depth apart<br>Below 1/5: separated (proven)<br><span style="color:var(--muted)">from the core: decode.limit_point, decode.meeting_pairs</span>`
+    :`<b style="color:${C.teal}">Decoded</b> · 24.${DC.shots.join('.')} → positions ${DC.positions.join(' · ')} · rebuilt point ${DC.rebuilt_equal?'equals the input':'differs'}<br><span style="color:var(--muted)">from the core: decode.decode, decode.point_of</span>`;
+}
+function roadEntry(){let e=null;for(const x of RD.layout)if(Math.abs(x.r-ratio)<1e-6)e=x;return e}
+function ratioLabel(){return Math.abs(ratio-1/3)<1e-9?'1/3':ratio.toFixed(3).replace(/0$/,'')}
+function ratioEntry(){let e=null;for(const x of BF.ratios)if(Math.abs(x.r-ratio)<1e-6)e=x;return e}
+function hud(lines){$('hud').innerHTML=lines.join('\n')}
+
+function draw(){
+  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,Hh);
+  if(scene===0&&auto)yaw=0.35*Math.sin(clock*0.45),pitch=0.12;
+  FO=[0,0,0];zoom=ZOOM[scene];cam();ctx.lineCap='round';ctx.lineJoin='round';
+  [drawFormation,drawPositions,drawTrails,drawInward,drawRoads,drawDay,drawDecode][scene]();
+}
+
+/* ---------- UI ---------- */
+function ratioStatus(){
+  const e=ratioEntry(), third=Math.abs(ratio-1/3)<1e-9;
+  $('ratioOut').textContent=ratioLabel();
+  if(!e){$('status').textContent='No core data for this ratio.';return}
+  let label,col,txt;
+  if(e.collides){label='Overlap';col=C.rose;txt=`At depth 3 only ${e.distinct.toLocaleString('en')} of 13,824 addresses are distinct points.`}
+  else if(e.guaranteed){label='Proven';col=C.teal;txt='Up to 1/5: every address has its own point at every depth (proved).'}
+  else{label='Distinct at depth 3';col=C.amber;txt='All 13,824 points distinct at depth 3 (checked). Deeper levels are not proven.'}
+  const rd=roadEntry();
+  $('status').innerHTML=`<b style="color:${col}">${label}</b> · ${txt}<br>`+(rd?`<b style="color:${rd.in_window?C.teal:C.muted}">${rd.in_window?'In the window':'Outside the window'}</b> · looks touching ${rd.looks_touching?'yes':'no'} · never touch ${rd.never_touch?'proven':'not covered'}<br>`:'')+`<span style="color:var(--muted)">from the core: overlap_check(${e.label}, depth 3) · road_layout</span>`;
+}
+function gStatus(){
+  const g=gPath(),rd=g.read;$('gratio').textContent=String(gRatio);
+  $('perlevel').textContent=perLevel==='same'?'One order, turned to fit':'Each world its own';
+  $('gstatus').innerHTML=`<b style="color:${rd.clean?C.teal:C.rose}">${rd.clean?'Reads back':'Does not read'}</b> · ${rd.dots} dots, ${rd.steps} steps, ${rd.forks} forks, ${rd.hidden} hidden<br><span style="color:var(--muted)">from the core: growth_path(2, ${gRatio}, order=${perLevel}) · read_growth</span>`;
+}
+function dStatus(){
+  const R=DY.rhythms[rhythm];$('rhythm').textContent=`${24/R.p} × ${R.p} hours`;
+  $('legend').innerHTML=[C.amber,C.teal,C.purple].slice(0,24/R.p).map((c,i)=>`<span><i style="background:${c}"></i>Block ${i+1}: hours ${i*R.p}–${(i+1)*R.p-1}</span>`).join('');
+  $('dstatus').innerHTML=`<b style="color:${C.amber}">${R.count.toLocaleString('en')} days</b> repeat one ${R.p}-step block ${24/R.p} times (exhaustive, with the rule)<br>No fixed hour step: every rotation, repeated, returns within ${Math.max(...Object.keys(DY.orders).map(Number))} steps<br><span style="color:var(--muted)">from the core: day.rhythm_tours, day.rotation_orders</span>`;
+}
+function coreCheck(){
+  let ok=0;
+  for(const c of BF.checks){
+    const tours=c.mode==='own'?[TOURS[0],TOURS[1],TOURS[2]]:[TOURS[0],TOURS[0],TOURS[0]];
+    const p=[0,0,0];c.address.forEach((d,l)=>{for(let i=0;i<3;i++)p[i]+=Math.pow(c.r,l)*tours[l].bend_points[d][i]});
+    if(p.every((v,i)=>Math.abs(v-c.point[i])<1e-9))ok++;
+  }
+  return[ok,BF.checks.length];
+}
+function setScene(s){
+  scene=s;t=0;document.body.dataset.scene=s;
+  document.querySelectorAll('#steps button').forEach(b=>{if(+b.dataset.s===s)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('caption').innerHTML=CAPTIONS[s];
+  $('legend').innerHTML=LEGENDS[s].map(([c,l,k])=>`<span><i class="${k||''}" style="background:${c}"></i>${l}</span>`).join('');
+  if(s!==0){yaw=s>=3?0.75:0.7;pitch=0.38}
+  if(s===3){ratio=gRatio;buildLevels();gStatus()}if(s===4){$('ratio').value=String(ratio);buildLevels();ratioStatus()}if(s===5)dStatus();if(s===6){ratio=DC.ratio;buildLevels();xStatus()}
+}
+document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>setScene(+b.dataset.s));
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+if(!playing)$('play').textContent='Play';
+$('restart').onclick=()=>{t=0;if(!playing){playing=true;$('play').textContent='Pause'}};
+let scrubbing=false;
+$('time').oninput=e=>{scrubbing=true;t=+e.target.value*DUR[scene]};
+$('time').onchange=()=>{scrubbing=false};
+$('ratio').oninput=e=>{let r=+e.target.value;if(Math.abs(r-1/3)<0.003)r=1/3;ratio=r;buildLevels();ratioStatus()};
+$('ratio').value=String(ratio);
+$('perlevel').onclick=()=>{perLevel=perLevel==='same'?'own':'same';buildLevels();gStatus()};
+$('gratio').onclick=()=>{const i=G.ratios.indexOf(gRatio);gRatio=G.ratios[(i+1)%G.ratios.length];ratio=gRatio;buildLevels();gStatus()};
+$('rhythm').onclick=()=>{rhythm=1-rhythm;t=0;dStatus()};
+$('dmode').onclick=()=>{dmode=1-dmode;t=0;xStatus()};
+$('save').onclick=()=>{draw();cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`b-formation-${['formation','24-positions','time-trails','inward-growth','roads','a-day',dmode?'limits-meet':'decode'][scene]}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)})};
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];auto=false;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*0.01;pitch=Math.max(-1.45,Math.min(1.45,pitch+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY]});
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('dblclick',()=>{auto=!reduce;yaw=0.7;pitch=scene===0?0.12:0.38});
+window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if('1234567'.includes(e.key))setScene(+e.key-1);if(e.key===' '){e.preventDefault();$('play').click()}});
+window.addEventListener('resize',size);
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;clock+=dt;
+  if(playing&&!scrubbing){t+=dt;if(t>DUR[scene])t=0}
+  if(auto&&scene!==0)yaw+=dt*0.16;
+  draw();
+  if(!scrubbing){$('time').value=(t/DUR[scene]).toFixed(3)}
+  $('timeOut').textContent=Math.round(t/DUR[scene]*100)+'%';
+  requestAnimationFrame(frame);
+}
+size();setScene(0);requestAnimationFrame(frame);
+{const[ok,n]=coreCheck();$('meta').textContent=`Data from the math core (source ${BF.meta.core_id}) · core check: ${ok}/${n} sample points match`;}
+window.__bf={setScene,setT:v=>{t=v},setRatio:r=>{ratio=r;buildLevels();ratioStatus()},setPerLevel:m=>{perLevel=m;buildLevels();gStatus()},setGrowthRatio:r=>{gRatio=r;ratio=r;buildLevels();gStatus()},setRhythm:i=>{rhythm=i;dStatus()},setDecodeMode:m=>{dmode=m;t=0;xStatus()},stop:()=>{playing=false},coreCheck};
+})();
+</script>
+</body>
+</html>

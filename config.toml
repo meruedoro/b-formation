@@ -1,0 +1,14 @@
+size_ratio = 0.14   # example value
+depth = 2           # example value
+seed = 0            # example value
+rule = true         # example value
+
+# Settings of the growth path (bformation/growth.py).
+ratio_window = "0.182676 < r <= 1/5"  # "look touching" (copies reach into each other's space) and "never touch" (proven)
+world_end = 24                       # a world ends at its 24th shot; step 25 (the collision) is not drawn
+next_world_start = "previous_end"    # each world starts where the previous one ended, its turn order turned to fit
+inner_orientation = "fixed"          # a parent's turn does not carry its inner worlds
+time_order = "worlds_first"          # each world finishes its 24 shots before its parent's next step
+turn_order_per_world = "open"        # one order for all worlds (turned) or each its own: both read cleanly; an open choice
+# An own order is keyed by the world's address (order="address"), so drawing deeper keeps every world.
+# order="own" (visiting order) changes a world's tour with the depth drawn; kept for comparison only.

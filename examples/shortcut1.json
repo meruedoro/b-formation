@@ -1,0 +1,6 @@
+{
+  "name": "The crosspoint X of the two shortcuts inside one B",
+  "points": {"X": {"cross": [["Bo", "U"], ["L", "T"]]}},
+  "lines": [["Bo", "U"], ["L", "T"]],
+  "shapes": [["T", "U", "X", "M"], ["T", "U", "X"], ["T", "X", "M"], ["X", "U", "L"]]
+}

@@ -1,0 +1,12 @@
+{
+ "ring_formula": true,
+ "opposite_formula": true,
+ "nonring_lower_bound": 0.209430584957905,
+ "edge": 0.1827439976315568,
+ "gap_at_edge": 0.0746512491528717,
+ "envelope_thresholds": [
+  0.1827,
+  0.2403,
+  0.309
+ ]
+}
