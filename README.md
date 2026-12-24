@@ -23,7 +23,7 @@ It is one file, works offline, and shows seven scenes.
 | Result | How it is known |
 |---|---|
 | For every ratio `0 < r ≤ 1/5`, two different addresses of the same length never share a point, at any depth | Proven in Lean |
-| 1/5 cannot be improved: the smallest ratios with a collision fall towards it (0.25, 0.2071, 0.2013, 0.2003, 0.20005 at depths 2 to 6) | Exact search to depth 6; the limit by hand |
+| 1/5 cannot be improved: the smallest ratios with a collision fall towards it (0.25, 0.2071, 0.2013, 0.2003, 0.20005 at depths 2 to 6) | Computer search to depth 6 (floating-point, each ratio with a witness and its exact equation); the limit by hand |
 | At `r = 1/5`, a point of known depth gives its address back, from remainders mod 5 | Proven in Lean |
 | At `r = 1/5` the endless shape is dust: no connected piece is larger than a point | Proven in Lean |
 | In every tour the turns about x, y and z are equal in number mod 3, with or without the rule | Proven in Lean |

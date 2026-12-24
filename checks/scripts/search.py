@@ -1,4 +1,4 @@
-"""Exact search for size ratios r at which two different addresses land on one point at depth k.
+"""Search (floating-point, tolerance 1e-9) for size ratios r at which two different addresses land on one point at depth k.
 
 Collision at depth k  <=>  d1 + r*d2 + ... + r**(k-1)*dk = 0 with d1 != 0,
 where every d is the difference of two bend points (coordinates doubled to integers).
