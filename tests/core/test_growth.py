@@ -1,4 +1,4 @@
-"""Growth path under the emerged settings, read back from its picture alone (bformation/growth.py)."""
+"""Growth path under the emerged settings, whose picture leaves no fork (bformation/growth.py)."""
 import pytest
 import bformation.growth as gr
 from bformation.growth import growth_path, read_growth, tour_from, address_index

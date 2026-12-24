@@ -1,12 +1,12 @@
-"""The 24 positions as the 24 hours of a day Exact fractions.
+"""The 24 positions as the 24 hours of a day. Exact fractions.
 
-  A tour is one day        24 shots; the 25th step lands on the first shot again, like the next midnight.
+  A tour is one day        24 shots; the 24th turn lands on the first shot again, like the next midnight.
   An address is a time     address value - 24 = the fraction of the day passed: 24.12 = 12:00, 24.10.12 = 10:30.
                            Each level splits the one above into 24: 1 h, 2.5 min, 6.25 s, 0.26 s, ...
                            Only times whose fraction of the day has no prime factor but 2 and 3 in its denominator
                            have a finite address: every 5th minute does, 10:01 does not (60 has the factor 5).
   No fixed hour step       no rotation of the cube, repeated, visits more than 4 positions before returning,
-                           so every hour of a day needs a different turn. A day can repeat a rhythm only as
+                           so no single fixed turn makes a day. A day can repeat a rhythm only as
                            3 x 8 or 2 x 12 steps (rhythm_tours)."""
 from fractions import Fraction as F
 from collections import Counter

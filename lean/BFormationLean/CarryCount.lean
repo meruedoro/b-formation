@@ -1,6 +1,6 @@
 /-!
   The carry automata that count the distinct depth-n points of the B set at r = 1/3 and r = 1/4.
-  (Construction first proposed by GPT, then checked by separate exact programs.)
+  (The automata were proposed by GPT and checked by separate exact programs.)
   States: sets of possible integer differences between an input prefix and a smaller prefix;
   T a b = number of input digits taking state a to state b (accepting moves only).
   v 0 = all ones, v (n+1) = T v n; the count of distinct depth-n points is v n 0.

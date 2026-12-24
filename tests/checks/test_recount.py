@@ -33,3 +33,11 @@ def test_interpolation_reads_coefficients():
     vals = {(x, y): sum(c * pow(x, i, recount.P) * pow(y, j, recount.P) for (i, j), c in want.items()) % recount.P
             for x in recount.NODES for y in recount.NODES}
     assert recount.table_from_values(vals) == want
+
+
+def test_count_from_the_dots_alone(tmp_path):
+    """A third count, sharing no turning formula with the package."""
+    import subprocess
+    src = Path(__file__).resolve().parents[2] / "checks" / "recount" / "dots_only.c"
+    subprocess.run([recount.compiler(), "-O3", str(src), "-o", str(tmp_path / "dots")], check=True)
+    assert subprocess.run([str(tmp_path / "dots")], capture_output=True, text=True, check=True).stdout.strip() == "8848512"

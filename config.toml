@@ -4,7 +4,7 @@ seed = 0            # example value
 rule = true         # example value
 
 # Settings of the growth path (bformation/growth.py).
-ratio_window = "0.182676 < r <= 1/5"  # "look touching" (copies reach into each other's space) and "never touch" (proven)
+ratio_window = "0.182676 < r <= 1/5"  # "look touching" (copies reach into each other's space) and equal-length addresses never share a point (proven)
 world_end = 24                       # a world ends at its 24th shot; step 25 (the collision) is not drawn
 next_world_start = "previous_end"    # each world starts where the previous one ended, its turn order turned to fit
 inner_orientation = "fixed"          # a parent's turn does not carry its inner worlds

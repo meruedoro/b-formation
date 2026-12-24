@@ -17,7 +17,7 @@ tails can still cancel. Each tail moves a coordinate by at most 3/4, so the resi
 
 Core Lean, no Mathlib. Not proved here: that two pieces which share a limit point must pass
 `residualOk` at the next level (the tail bound 3/4 per coordinate, `DustMeet.tail_bound`, and the
-step from equal limit points to the residual are by hand). Stated first by GPT as a hand argument.
+step from equal limit points to the residual are by hand). GPT gave the hand argument.
 -/
 
 namespace BFormation.DustK

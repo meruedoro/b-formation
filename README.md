@@ -14,29 +14,34 @@ It is one file, works offline, and shows seven scenes.
 
 - **Position:** the straight line points in one of 6 directions, the bends to one of 4 sides. That gives 24 positions.
 - **Dot:** each position marks one point, `1.5 · line + 0.5 · bend`. The 24 dots are the signed arrangements of (3/2, 1/2, 0).
-- **Tour:** 24 quarter turns that visit every position once and come home.
-- **Rule:** no two turns in a row use the same axis, the closing turn included.
+- **Tour:** start at one fixed position (line up, bends to +x). 24 quarter turns about the fixed axes x, y, z visit every
+  position once; the 24th turn, the closing turn, comes home. A tour and its reverse count as two.
+- **Rule:** no two turns in a row use the same axis. This goes all the way round: turns 23 and 24, and turns 24 and 1, too.
 - **Address:** `24.7.15.3` means place 7, then place 15 inside it, then place 3 inside that. Each level is smaller by a ratio `r`.
+
+In numbers: a tour numbers the 24 dots `p0` to `p23`, and the leading 24 only names the whole. The point of `24.7.15.3` is
+`p7 + r·p15 + r²·p3`. In the example tour (seed 0) `p7 = (−1/2, 0, 3/2)`, `p15 = (3/2, −1/2, 0)`, `p3 = (0, 3/2, 1/2)`, so at
+`r = 0.14` the point is `(−0.29, −0.0406, 1.5098)`. Another tour numbers the dots differently and gives another point.
 
 ## What is known
 
 | Result | How it is known |
 |---|---|
 | For every ratio `0 < r ≤ 1/5`, two different addresses of the same length never share a point, at any depth | Proven in Lean |
-| 1/5 cannot be improved: the smallest ratios with a collision fall towards it (0.25, 0.2071, 0.2013, 0.2003, 0.20005 at depths 2 to 6) | Computer search to depth 6 (floating-point, each ratio with a witness and its exact equation); the limit by hand |
-| At `r = 1/5`, a point of known depth gives its address back, from remainders mod 5 | Proven in Lean |
-| At `r = 1/5` the endless shape is dust: no connected piece is larger than a point | Proven in Lean |
+| 1/5 cannot be improved: at depth `k` the smallest ratio with a collision solves `4(r + r² + … + r^(k−1)) = 1`. That is 0.25, 0.2071, 0.2013, 0.2003, 0.20005 at depths 2 to 6, falling to 1/5 | Short proof in `checks/README.md`; a computer search to depth 6 agrees |
+| At `r = 1/5`, the point of an address of known depth gives its positions back, from remainders mod 5 | Proven in Lean |
+| At `r = 1/5` the endless shape is dust: no connected piece is larger than a point. Some endless addresses share a point there | Dust: proven in Lean for a copy of the shape scaled by 2/5, which changes nothing about connectedness |
 | In every tour the turns about x, y and z are equal in number mod 3, with or without the rule | Proven in Lean |
-| 8,848,512 tours from a fixed start keep the rule | Computed: every tour listed, and a second method |
-| **Draw a tour as a long exposure, all trails and no order. With the rule, the picture alone gives the order back** | Computed for every such tour at each of its 24 steps: 212,364,288 pictures, 0 misreads |
-| Without the rule that fails for most tours: 433,202,864 of 1,151,330,304 full pictures read correctly | Computed for every tour |
+| 8,848,512 tours from a fixed start keep the rule | Computed three ways: every tour listed, a count that lists none, and a count from the 24 dots alone |
+| **Draw a tour as a long exposure: all dots and trails, no order. With the rule, the picture and its first dot give the order back** | Computed for every such tour, stopped after each of 1 to 24 shots: 212,364,288 cases, 0 misreads |
+| Without the rule the same reader fails for most tours: it reads 433,202,864 of all 1,151,330,304 tours (24 shots) correctly | Computed for every tour; about this reader, not every possible one |
 
 `lean/README.md` lists every Lean theorem and names the steps that are still done by hand. `checks/README.md` says
 what each program checks and how long it takes.
 
 ## Run it
 
-Needs Python 3.10 or later, and a C compiler for three of the tests.
+Needs Python 3.10 or later, and a C compiler for some of the tests.
 
 ```
 python3 -m venv .venv && . .venv/bin/activate
@@ -50,7 +55,7 @@ python -m pytest            # about 3 minutes
 ./bf tour --seed 1 -o tour.json
 ./bf rules tour.json        # is the tour valid, does it keep the rule?
 ./bf picture tour.json --shots 17 -o picture.json
-./bf read picture.json      # 17, from the picture alone
+./bf read picture.json      # counts the steps: 17
 ./bf --help                 # all 14 commands
 ```
 
@@ -67,8 +72,10 @@ python -m pytest            # about 3 minutes
 
 ## Limits
 
-- **Reading a picture back** shows that a trail is well formed. It says nothing about who made it, and it is not a way
-  to protect data.
+- **What the reader knows:** the first dot, the frame, all dots, and the shape of a quarter arc. It tests each possible arc at
+  25 points. The closing turn is not in the picture; with it, two ways would lead away from the first dot.
+- **What reading shows:** for pictures made by this model, the path comes back. The reader does not check that a picture
+  from elsewhere is valid, it says nothing about who made it, and it is not a way to protect data.
 - The pictures are ideal: exact arcs, no camera and no noise.
 - Proofs marked "by hand" are written arguments that are not in this repository.
 - Parts of this rest on well-known mathematics: the rotation group of the cube, digit systems, self-similar sets.
@@ -77,7 +84,7 @@ python -m pytest            # about 3 minutes
 ## Who
 
 The B formation is Meru's idea and image. The mathematics, code and proofs were worked out by Meru with AI assistants
-(Claude and GPT). That is why the proofs are checked by Lean and the counts by two methods where possible: please check,
+(Claude and GPT). That is why the proofs are checked by Lean and the counts by more than one method where possible: please check,
 and open an issue if something is wrong.
 
 ## Licence

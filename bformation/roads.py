@@ -19,7 +19,7 @@ BASE = {"Bo": (F(0), F(0)), "M": (F(0), F(1)), "T": (F(0), F(2)),
         "L": (F(1, 2), F(1, 2)), "U": (F(1, 2), F(3, 2))}
 CROSS_FRACTION = F(2, 3)          # X lies 2/3 of the way from the center to the dot
 R_X_ENTRANCE = F(1, 4)            # the ratio at which X is the inner world's entrance
-R_NEVER_TOUCH = F(1, 5)           # sharp guarantee (address.R_GUARANTEE), as a fraction
+R_NEVER_TOUCH = F(1, 5)           # up to here two addresses of equal length never share a point; at exactly 1/5 endless ones can
 ZERO3 = (F(0), F(0), F(0))
 
 

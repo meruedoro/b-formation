@@ -7,10 +7,13 @@ Step 1  candidates: real roots, inside the search interval, of polynomials whose
         coefficients are possible coordinate differences (any collision is such a root).
 Step 2  confirm: depth-first search for an actual sequence of difference vectors that cancels,
         pruned by the largest shift the remaining levels can still make.
+Step 3  settle: the witness must have an exact common polynomial with a root strictly inside the interval.
+Roots closer than NEAR to each other or to an end of the interval are not told apart.
 Every reported ratio comes with its witness sequence."""
 import itertools, os, sys
 from pathlib import Path
 import numpy as np
+import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = Path(os.environ.get("BF_CORE", ROOT.parent)).resolve()
@@ -23,6 +26,10 @@ NONZERO = [d for d in DIFFS if any(d)]
 VALUES = sorted({c for d in DIFFS for c in d})
 MAXC = max(abs(v) for v in VALUES)
 _DN = np.array(DIFFS, float)
+
+
+NEAR = 1e-7                      # below this distance two roots are not told apart
+_R = sp.symbols("r")
 
 
 def merge_close(values, tol=1e-8):
@@ -75,11 +82,27 @@ def witness(r, k, tol=1e-9):
     return None
 
 
+def exact_root(w, r):
+    """The real root nearest r, within NEAR, of the polynomial shared by all coordinates of the witness, or None."""
+    polys = [sp.Poly([d[i] for d in w][::-1], _R) for i in range(3)]
+    g = sp.Poly(0, _R)
+    for p in polys:
+        g = sp.gcd(g, p)
+    if g.degree() < 1:
+        return None
+    near = [x for x in sp.real_roots(g) if abs(float(x) - r) < NEAR]
+    return min(near, key=lambda x: abs(float(x) - r)) if near else None
+
+
 def colliding(k, lo, hi):
     """All colliding ratios in (lo, hi) at depth k, each with its witness."""
     found = []
     for r in candidates(k, lo, hi):
         w = witness(r, k)
         if w:
-            found.append((r, w))
+            x = exact_root(w, r)
+            if x is None:
+                raise ArithmeticError(f"undecided near r = {r}: the witness cancels only approximately")
+            if sp.Rational(lo) < x < sp.Rational(hi):      # floats are exact binary fractions
+                found.append((float(x), w))
     return found

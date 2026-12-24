@@ -100,7 +100,7 @@ def cmd_rules(args):
     else:
         lines.append("rule         kept: no turn uses the same axis as the one before")
     ok &= not breaks
-    lines.append("verdict      valid tour, readable from its picture" if ok else "verdict      NOT a valid rule tour")
+    lines.append("verdict      valid tour that keeps the rule" if ok else "verdict      NOT a valid rule tour")
     return (0 if ok else 1), lines
 
 
@@ -154,7 +154,7 @@ def cmd_road(args):
     lay = roads.road_layout(args.r)
     r, e = lay["r"], lay["entrance"]
     look = f"look touching: {'yes' if lay['looks_touching'] else 'no'} (r > 0.182676)"
-    never = "never touch: proven (r <= 1/5)" if lay["never_touch"] else "never touch: NOT covered (proof needs r <= 1/5)"
+    never = "equal-length addresses apart: proven (r <= 1/5)" if lay["never_touch"] else "equal-length addresses apart: NOT covered (proof needs r <= 1/5)"
     where = "inside the window" if lay["in_window"] else "outside the window 0.182676 < r <= 1/5"
     lines = [f"ratio        {frac(r)} = {float(r):.6f}",
              f"window       {look} · {never} · {where}",

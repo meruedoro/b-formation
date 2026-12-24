@@ -14,7 +14,7 @@ Hypotheses (proved elsewhere unless marked by hand):
 
 `gap_bound`: then for every N, D (N + 1) ≥ 3·24^N + 1 + B N, where B N = Σ 24^(N − m) over even m ≤ N.
 Dividing by 24^N and letting N grow (the digits after N can take away at most 1·24^(−N)): the clock gap is at
-least 3 + 24^(−2) + 24^(−4) + … = 3 + 1/575 units. GPT's construction shows the constant is sharp.
+least 3 + 24^(−2) + 24^(−4) + … = 3 + 1/575 units. That the constant is sharp is not shown here.
 -/
 
 namespace BFormation.Clock

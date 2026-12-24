@@ -19,7 +19,8 @@ def _on_arc(q, P, axis, sign, tol=1e-6):
 def reverse_read(drawn_arcs, dots):
     """Read the step count from a long-exposure picture.
     drawn_arcs: list of (start_point, (axis, sign)) — unordered, unlabeled.
-    dots: set of bend points (one per shot), unordered. Start = bend_point(START).
+    dots: set of bend points (one per shot), unordered. Start = bend_point(START), known to the reader.
+    Meant for pictures made by picture(): it does not check that every drawn arc belongs to a valid tour.
     Returns (count, fork_point_or_None)."""
     key = lambda p: tuple(round(c, 6) for c in p)
     dotmap = {key(p): p for p in dots}

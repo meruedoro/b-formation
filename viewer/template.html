@@ -117,11 +117,11 @@ footer{margin-top:28px;font:11px var(--mono);color:var(--muted)}
 
   <dl class="facts">
     <div><dt>24</dt><dd><strong>Positions around one center.</strong> Six directions for the straight line, times four sides for the bends. Turning on paper reaches only four of them.</dd></div>
-    <div><dt>1 rule</dt><dd><strong>No turn uses the same axis twice in a row.</strong> The trails then form a single path, and the step count can be read back from the picture alone: 4,800 of 4,800 steps in tests.</dd></div>
-    <div><dt>×24</dt><dd><strong>Points per level, growing inward.</strong> 24, then 576, then 13,824. The outer size never exceeds 1/(1−r) of the first formation, where r is the size ratio of each inner world.</dd></div>
+    <div><dt>1 rule</dt><dd><strong>No turn uses the same axis twice in a row.</strong> The trails then form a single path, and the order of the steps can be read back from the picture and its first dot. Checked for all 8,848,512 tours with this rule.</dd></div>
+    <div><dt>×24</dt><dd><strong>Addresses per level, growing inward.</strong> 24, then 576, then 13,824. The outer size never exceeds 1/(1−r) of the first formation, where r is the size ratio of each inner world.</dd></div>
     <div><dt>24.12</dt><dd><strong>An address is a time of day.</strong> The address minus 24 is the part of the day passed: 24.12 is noon, 24.10.12 is 10:30. Each level splits the one above into 24: an hour, 2.5 minutes, 6.25 seconds.</dd></div>
-    <div><dt>1/5</dt><dd><strong>Exact decoding, and limits that meet.</strong> At r = 1/5 the remainders mod 5 of a point name its bend points, so any point decodes back to its positions. Two different endless addresses can still meet in the limit; at every finite depth they stay apart.</dd></div>
-    <div><dt>24 → 25</dt><dd><strong>Every point has an address.</strong> 24.d<sub>1</sub>d<sub>2</sub>d<sub>3</sub>…, each digit 0 to 23, one digit per level. The address comes ever closer to 25 and never reaches it.</dd></div>
+    <div><dt>1/5</dt><dd><strong>Exact decoding, and limits that meet.</strong> At r = 1/5 the remainders mod 5 of a point name its bend points, so the point of an address of known depth decodes back to its positions. Two different endless addresses can still meet in the limit; at every finite depth they stay apart.</dd></div>
+    <div><dt>24 → 25</dt><dd><strong>Every point has an address.</strong> 24.d<sub>1</sub>d<sub>2</sub>d<sub>3</sub>…, each digit 0 to 23, one digit per level. At every finite depth its value stays below 25.</dd></div>
   </dl>
   <footer id="meta">Works offline in any modern browser</footer>
 </div>
@@ -178,15 +178,15 @@ function axes(len,alpha=.18){ctx.lineWidth=1;for(let a=0;a<3;a++){const v=[0,0,0
 const DUR=[9,18,21,52,20,26,24];
 const ZOOM=[1.45,0.95,1.15,0.88,0.95,1.15,1];
 const CAPTIONS=[
-  'The formation: two half bends, then one straight line back to the start. The bends read as past (−1) and future (+1). The straight line is the only present (0), and it passes exactly where the two bends meet.',
-  'One center, 24 positions: six directions for the straight line, four sides for the bends. After each return to center the next turn changes, so no position repeats until all 24 are used.',
-  'Time is the fourth dimension. Each step is one shot; stacked together, the shots leave arcs like star trails. Because no turn uses the same axis twice in a row, the trails form one path, and the step count reads back from the picture alone.',
-  'Growth goes inward, drawn as one path under the settings that followed from the statements, not chosen: each world finishes its 24 shots before the first formation takes its next step; a world ends at its 24th shot (step 25 is the collision and is not drawn); the next world starts where the last one ended; inner worlds keep their own orientation. The first formation moves like an hour hand, once every 24 dots; the clock reads each dot’s two shot numbers as a time of day. <em>Still open: one turn order for every world (turned to fit) or each world its own. Both read back from the picture alone.</em>',
-  'Roads: the line from the center to each dot. The crosspoint X of the two shortcuts inside each B sits 2/3 of the way out; the inner world at the dot begins at its entrance, (1 − 2r)/(1 − r) of the way. Between X and the entrance the road is empty. Inside the window 0.1827 < r ≤ 1/5 the worlds look touching from afar yet never touch; at r = 1/4 X itself becomes the entrance.',
-  'A day: a tour visits all 24 positions like 24 hours, and the 25th step returns to the first shot, like the next midnight. No single turn can be the hour step: every rotation of the cube, repeated, returns within 4 steps, so each hour needs a different turn. A day can repeat a rhythm only as 3 × 8 or 2 × 12 steps; shorter rhythms do not exist.',
-  'Decode at r = 1/5: twice every bend-point coordinate is −3, −1, 0, 1 or 3, and their remainders mod 5 all differ. So the remainder of the scaled point names its innermost bend point; remove it, divide by 5, repeat. The point of 24.7.15.3 gives back its three positions, innermost first, and rebuilding them returns the same point. <em>This works at 1/5 only, not across the window. It recovers positions; the shot numbers need the tour.</em>'
+  'The formation: two half bends, then one straight line back to the start. The bends read as past (−1) and future (+1). In this picture of time the straight line is the present (0), and it passes exactly where the two bends meet.',
+  'One center, 24 positions: six directions for the straight line, four sides for the bends. A tour visits each position once, and no two turns in a row use the same axis.',
+  'Time is the fourth dimension. Each step is one shot; stacked together, the shots leave arcs like star trails. Because no turn uses the same axis twice in a row, the trails form one path: from the ringed first dot, the order of the shots reads back. The last turn, back to the first shot, is drawn in grey and is not part of the picture that is read.',
+  'Growth goes inward, drawn as one path under the settings of this model: each world finishes its 24 shots before the first formation takes its next step; a world ends at its 24th shot (step 25 is the collision and is not drawn); the next world starts where the last one ended; inner worlds keep their own orientation. The first formation moves like an hour hand, once every 24 dots; the clock reads each dot’s two shot numbers as a time of day. <em>Still open: one turn order for every world (turned to fit) or each world its own. In the examples shown here, both leave no fork: at every dot only one unused trail leads on.</em>',
+  'Roads: the line from the center to each dot. The crosspoint X of the two shortcuts inside each B sits 2/3 of the way out; the inner world at the dot begins at its entrance, (1 − 2r)/(1 − r) of the way. Between X and the entrance the road is empty. Inside the window 0.1827 < r ≤ 1/5 the worlds look touching from afar, yet two addresses of the same length never share a point (at exactly 1/5, endless ones can); at r = 1/4 X itself becomes the entrance.',
+  'A day: a tour visits all 24 positions like 24 hours, and the 24th turn returns to the first shot, like the next midnight. No single turn can be the hour step: every rotation of the cube, repeated, returns within 4 steps, so no single fixed turn makes a day. A day that keeps the rule can repeat a block of turns only as 3 × 8 or 2 × 12 steps.',
+  'Decode at r = 1/5: twice every bend-point coordinate is −3, −1, 0, 1 or 3, and their remainders mod 5 all differ. So the remainder of the scaled point names its innermost bend point; remove it, divide by 5, repeat. The point of 24.7.15.3 gives back its three positions, innermost first, and rebuilding them returns the same point. <em>This decoder is for r = 1/5 and a known depth. It recovers positions; the shot numbers need the tour.</em>'
 ];
-const MEET_CAPTION='Two limits meet: at exactly r = 1/5 the endless addresses A, C, C, … and B, D, D, … approach one point, (−1/8, 1/8, −3/2). At every finite depth they stay apart, by 0.707 / 5<sup>k−1</sup>; only the never-reached limit is shared. Below 1/5 this cannot happen: the whole tail moves a point by less than its first difference. <em>Open: whether “don’t touch” also excludes these limit points.</em>';
+const MEET_CAPTION='Two limits meet: at exactly r = 1/5 the endless addresses A, C, C, … and B, D, D, … approach one point, (−1/8, 1/8, −3/2). At every finite depth they stay apart, by 1 / (√2 · 5<sup>k−1</sup>); only the never-reached limit is shared. Below 1/5 this cannot happen: the whole tail moves a point by less than its first difference.';
 const LEGENDS=[
   [[C.rose,'Bend: past −1'],[C.teal,'Bend: future +1'],[C.amber,'Straight: present 0']],
   [[C.amber,'Current position'],[C.purple,'Earlier positions']],
@@ -224,12 +224,13 @@ function drawPositions(){
 }
 function drawTrails(){
   axes(2,.12);const u=Math.min(24,t*1.4),full=Math.floor(u),fr=u-full,shots=Math.min(24,full+1);
-  for(let i=0;i<Math.min(full,24);i++)line(arcPts(P1[i],T.g[i],1),C.purple,1.6,.3+.7*(i+1)/24);
-  if(full<24&&fr>0)line(arcPts(P1[full],T.g[full],fr),C.purple,2.2,1);
+  for(let i=0;i<Math.min(full,23);i++)line(arcPts(P1[i],T.g[i],1),C.purple,1.6,.3+.7*(i+1)/24);
+  if(u>23)line(arcPts(P1[23],T.g[23],Math.min(1,u-23)),C.muted,1.2,.6);   // the way home: not in the picture that is read
+  if(full<23&&fr>0)line(arcPts(P1[full],T.g[full],fr),C.purple,2.2,1);
   const cur=Math.min(23,full);line(BL[cur],C.amber,1.3,.35);
   for(let i=0;i<shots;i++)dot(P1[i],C.amber,i===shots-1?5:3.4);
   ring(P1[0],C.text,9);dot([0,0,0],C.text,3);
-  hud([`shot   ${String(shots).padStart(2)} / 24`,u>=24?'<span class="dim">next turn returns to the first shot</span>':`<span class="dim">ring marks the first shot</span>`,`one path from the ring: ${shots} shot${shots>1?'s':''} in order`]);
+  hud([`shot   ${String(shots).padStart(2)} / 24`,u>23?'<span class="dim">grey: the 24th turn, back to the first shot</span>':`<span class="dim">ring marks the first shot</span>`,`one path from the ring: ${shots} shot${shots>1?'s':''} in order`]);
 }
 function arcFrom(v,c,a,sg,frac,n){const d=[v[0]-c[0],v[1]-c[1],v[2]-c[2]],out=[];for(let j=0;j<=n;j++){const q=rotA(d,a,sg*j/n*frac*H);out.push([c[0]+q[0],c[1]+q[1],c[2]+q[2]])}return out}
 function drawInward(){
@@ -263,7 +264,7 @@ function drawRoads(){
   hud([`ratio      ${ratioLabel()}`,
        `road       X 2/3 · entrance ${e.entrance_text} · dot 1`,
        e.gap>0?`gap        ${e.gap_text} of the road, empty`:e.gap===0?'gap        none: X is the entrance':`gap        none: entrance lies ${e.gap_text} before X`,
-       `<span class="dim">${e.in_window?'inside the window: looks touching, never touches':'outside the window 0.1827 < r ≤ 1/5'}</span>`]);
+       `<span class="dim">${e.in_window?'inside the window: looks touching, addresses stay apart':'outside the window 0.1827 < r ≤ 1/5'}</span>`]);
 }
 function drawDay(){
   axes(2,.12);const R=DY.rhythms[rhythm],BP=R.bend_points,TG=R.turns,cols=[C.amber,C.teal,C.purple];
@@ -276,7 +277,7 @@ function drawDay(){
   const h=shots-1;
   hud([`hour       ${String(h).padStart(2,'0')}:00 · shot ${shots} / 24`,
        `rhythm     ${R.p} steps × ${24/R.p} · block ${Math.floor(Math.min(h,23)/R.p)+1} of ${24/R.p}`,
-       full>=24?'<span class="dim">step 25 lands on the first shot: the next day</span>':`<span class="dim">ring marks midnight, the first shot</span>`]);
+       full>=24?'<span class="dim">the 24th turn lands on the first shot: the next day</span>':`<span class="dim">ring marks midnight, the first shot</span>`]);
 }
 const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const half=v=>Number.isInteger(v)?String(v):`${v*2}/2`;
@@ -350,15 +351,15 @@ function ratioStatus(){
   if(!e){$('status').textContent='No core data for this ratio.';return}
   let label,col,txt;
   if(e.collides){label='Overlap';col=C.rose;txt=`At depth 3 only ${e.distinct.toLocaleString('en')} of 13,824 addresses are distinct points.`}
-  else if(e.guaranteed){label='Proven';col=C.teal;txt='Up to 1/5: every address has its own point at every depth (proved).'}
+  else if(e.guaranteed){label='Proven';col=C.teal;txt='Up to 1/5: at every finite depth each address has its own point (proven).'}
   else{label='Distinct at depth 3';col=C.amber;txt='All 13,824 points distinct at depth 3 (checked). Deeper levels are not proven.'}
   const rd=roadEntry();
-  $('status').innerHTML=`<b style="color:${col}">${label}</b> · ${txt}<br>`+(rd?`<b style="color:${rd.in_window?C.teal:C.muted}">${rd.in_window?'In the window':'Outside the window'}</b> · looks touching ${rd.looks_touching?'yes':'no'} · never touch ${rd.never_touch?'proven':'not covered'}<br>`:'')+`<span style="color:var(--muted)">from the core: overlap_check(${e.label}, depth 3) · road_layout</span>`;
+  $('status').innerHTML=`<b style="color:${col}">${label}</b> · ${txt}<br>`+(rd?`<b style="color:${rd.in_window?C.teal:C.muted}">${rd.in_window?'In the window':'Outside the window'}</b> · looks touching ${rd.looks_touching?'yes':'no'} · equal-length addresses apart: ${rd.never_touch?'proven':'not covered'}<br>`:'')+`<span style="color:var(--muted)">from the core: overlap_check(${e.label}, depth 3) · road_layout</span>`;
 }
 function gStatus(){
   const g=gPath(),rd=g.read;$('gratio').textContent=String(gRatio);
   $('perlevel').textContent=perLevel==='same'?'One order, turned to fit':'Each world its own';
-  $('gstatus').innerHTML=`<b style="color:${rd.clean?C.teal:C.rose}">${rd.clean?'Reads back':'Does not read'}</b> · ${rd.dots} dots, ${rd.steps} steps, ${rd.forks} forks, ${rd.hidden} hidden<br><span style="color:var(--muted)">from the core: growth_path(2, ${gRatio}, order=${perLevel}) · read_growth</span>`;
+  $('gstatus').innerHTML=`<b style="color:${rd.clean?C.teal:C.rose}">${rd.clean?'No forks':'Forks or hidden steps'}</b> · ${rd.dots} dots, ${rd.steps} steps, ${rd.forks} forks, ${rd.hidden} hidden<br><span style="color:var(--muted)">from the core: growth_path(2, ${gRatio}, order=${perLevel}) · read_growth</span>`;
 }
 function dStatus(){
   const R=DY.rhythms[rhythm];$('rhythm').textContent=`${24/R.p} × ${R.p} hours`;

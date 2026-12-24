@@ -1,4 +1,4 @@
-"""Inward growth drawn as one connected path, and a reader that reads such a path back from its picture alone.
+"""Inward growth drawn as one connected path, and a check that its picture leaves no fork.
 
 Settings of the model (each follows from its description, and was tested by reading the picture back):
   world_end    a world ends at its 24th shot; step 25 (the collision) is not drawn       closing=False
@@ -13,7 +13,7 @@ Open: whether every world uses one turn order (turned to fit) or its own; both r
   order="own"      each world its own tour, handed out in visiting order. A world's tour then changes with the depth
                    drawn; kept unchanged so that earlier results can be reproduced
 
-Reader: knows the start and the shape of a quarter step at each level; uses each drawn stroke once.
+Check: walks along the true path, with the centers of the worlds given, and uses each drawn stroke once.
 A fork = more than one unused stroke leads on from a dot. A hidden step = the true next dot is not reachable by an
 unused, fully drawn quarter step."""
 import math
